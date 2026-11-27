@@ -1,6 +1,6 @@
 Data Card — FER2013
 
-Status: Draft. Sample counts verified 2026-11-17 from the local image-folder download. Kaggle version/download date, corrupted-image check, and preprocessing are still to be completed.
+Status: Draft. Sample counts verified 2026-11-17 from the local image-folder download. Validation split carved out of train on 2026-11-25 (seed 42, stratified by class). Kaggle version/download date, corrupted-image check, and preprocessing are still to be completed.
 
 Dataset Source
 
@@ -18,30 +18,30 @@ Data Format
 
 Dataset Splits
 
-This download is image folders, not fer2013.csv: data/train/<expression>/*.jpg and data/test/<expression>/*.jpg. There is no pre-made validation split.
+This download is image folders, not fer2013.csv: data/train/<expression>/*.jpg and data/test/<expression>/*.jpg. There was no pre-made validation split. Validation was carved out of train on 2026-11-25 by src/split_validation.py (seed 42, stratified by class; files were moved, not copied).
 
-* Train: 28,709
+* Train: 25,120
+* Validation: 3,589
 * Test: 7,178
-* Validation: none yet. Validation will be carved out of train later.
 
-Actual sample counts were verified 2026-11-17 by src/load_data.py, which counted files per expression folder.
+Train before the split was 28,709. Actual sample counts were verified 2026-11-17 by src/load_data.py, which counted files per expression folder, and the split was re-counted from disk by src/split_validation.py.
 
 Class Imbalance
 
-Exact counts from the downloaded dataset:
+Exact counts after the validation split:
 
-| Expression | Train | Test |
-|---|---:|---:|
-| angry | 3,995 | 958 |
-| disgust | 436 | 111 |
-| fear | 4,097 | 1,024 |
-| happy | 7,215 | 1,774 |
-| neutral | 4,965 | 1,233 |
-| sad | 4,830 | 1,247 |
-| surprise | 3,171 | 831 |
-| Total | 28,709 | 7,178 |
+| Expression | Train | Validation | Test |
+|---|---:|---:|---:|
+| angry | 3,496 | 499 | 958 |
+| disgust | 381 | 55 | 111 |
+| fear | 3,585 | 512 | 1,024 |
+| happy | 6,313 | 902 | 1,774 |
+| neutral | 4,344 | 621 | 1,233 |
+| sad | 4,226 | 604 | 1,247 |
+| surprise | 2,775 | 396 | 831 |
+| Total | 25,120 | 3,589 | 7,178 |
 
-Disgust is only 436 out of 28,709, about 1.5% of train. Happy is 7,215, about 16.5x disgust.
+Disgust is only 381 out of 25,120 in train after the split, about 1.5% of train. Happy is 6,313, about 16.6x disgust.
 
 Planned handling: Evaluate per-class performance and experiment with class weighting.
 
