@@ -1,2 +1,6 @@
 date,run,change,val_accuracy,test_accuracy,notes
 2026-11-29,baseline,small CNN; 10 epochs; class weighting on; no augmentation,0.3266,,best epoch 3; happy 0.8537; surprise 0.6970; fear 0.2148; neutral 0.0258; angry/disgust/sad 0
+
+2026-12-01,aug,augment + class weights,0.3196,,best epoch 5; macro-F1 0.176
+2026-12-01,noweights,no class weights no augmentation,0.5177,0.5143,best epoch 10; macro-F1 0.404
+2026-12-01,aug_noweights,augment + no class weights,0.4851,,best epoch 9; macro-F1 0.3588

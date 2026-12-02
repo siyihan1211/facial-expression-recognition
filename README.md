@@ -4,14 +4,16 @@ An independent computer vision project exploring facial expression classificatio
 
 ## Results
 
-Validation set: 3,589 images (stratified split, seed 42). Test set
-(7,178 images) untouched; no model selection used it.
+Validation set: 3,589 images (stratified split, seed 42). Test set (7,178 images) evaluated once, after model selection, 
+on the selected no-weights run: test accuracy 0.5143 (validation 0.5177).
 
 | Run | Best validation accuracy | Best epoch |
 | --- | --- | --- |
 | Baseline: class weights, no augmentation | 0.3266 | 3 |
 | + Data augmentation | 0.3196 | 5 |
 | No class weights | 0.5177 | 10 |
+| + Data augmentation, no class weights | 0.4851 | 9 |
+
 
 Baseline per-class recall: happy 0.85, surprise 0.70, fear 0.21,
 neutral 0.03, angry 0.00, disgust 0.00, sad 0.00. The model
