@@ -1,0 +1,213 @@
+{
+  "experiment": "aug_noweights",
+  "seed": 42,
+  "epochs": 10,
+  "batch_size": 64,
+  "lr": 0.001,
+  "augment": true,
+  "class_weights": null,
+  "smoke": false,
+  "device": "cpu",
+  "train_counts": {
+    "angry": 3496,
+    "disgust": 381,
+    "fear": 3585,
+    "happy": 6313,
+    "neutral": 4344,
+    "sad": 4226,
+    "surprise": 2775
+  },
+  "val_total": 3589,
+  "best_epoch": 9,
+  "best_val_acc": 0.48509334076344385,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.8061381288394807,
+      "train_acc": 0.2484076433121019,
+      "val_loss": 1.661085776679527,
+      "val_acc": 0.31512956255224295
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.6832906363116709,
+      "train_acc": 0.30871815286624205,
+      "val_loss": 1.5429727389939352,
+      "val_acc": 0.34215658957927
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.6323908274340782,
+      "train_acc": 0.3375,
+      "val_loss": 1.4963275393957414,
+      "val_acc": 0.4003900808024519
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.5989739677708619,
+      "train_acc": 0.35744426751592356,
+      "val_loss": 1.4359578118911525,
+      "val_acc": 0.42490944552800225
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.5660879941502954,
+      "train_acc": 0.37062101910828027,
+      "val_loss": 1.455992114115439,
+      "val_acc": 0.4310392867093898
+    },
+    {
+      "epoch": 6,
+      "train_loss": 1.554602518810588,
+      "train_acc": 0.375,
+      "val_loss": 1.4059078449922606,
+      "val_acc": 0.4471997770966843
+    },
+    {
+      "epoch": 7,
+      "train_loss": 1.5384952229299362,
+      "train_acc": 0.39028662420382165,
+      "val_loss": 1.3940004297503856,
+      "val_acc": 0.4711618835330176
+    },
+    {
+      "epoch": 8,
+      "train_loss": 1.52368379990766,
+      "train_acc": 0.3917993630573248,
+      "val_loss": 1.3928854639200023,
+      "val_acc": 0.47004736695458343
+    },
+    {
+      "epoch": 9,
+      "train_loss": 1.5170490840438065,
+      "train_acc": 0.40210987261146497,
+      "val_loss": 1.349025471375227,
+      "val_acc": 0.48509334076344385
+    },
+    {
+      "epoch": 10,
+      "train_loss": 1.5080653608224954,
+      "train_acc": 0.39773089171974524,
+      "val_loss": 1.3664441630680204,
+      "val_acc": 0.47450543326831984
+    }
+  ],
+  "per_class": [
+    {
+      "class": "angry",
+      "correct": 0,
+      "total": 499,
+      "accuracy": 0.0
+    },
+    {
+      "class": "disgust",
+      "correct": 0,
+      "total": 55,
+      "accuracy": 0.0
+    },
+    {
+      "class": "fear",
+      "correct": 110,
+      "total": 512,
+      "accuracy": 0.21484375
+    },
+    {
+      "class": "happy",
+      "correct": 724,
+      "total": 902,
+      "accuracy": 0.802660753880266
+    },
+    {
+      "class": "neutral",
+      "correct": 413,
+      "total": 621,
+      "accuracy": 0.6650563607085346
+    },
+    {
+      "class": "sad",
+      "correct": 223,
+      "total": 604,
+      "accuracy": 0.36920529801324503
+    },
+    {
+      "class": "surprise",
+      "correct": 271,
+      "total": 396,
+      "accuracy": 0.6843434343434344
+    }
+  ],
+  "confusion": [
+    [
+      0,
+      0,
+      64,
+      48,
+      172,
+      195,
+      20
+    ],
+    [
+      0,
+      0,
+      2,
+      5,
+      11,
+      34,
+      3
+    ],
+    [
+      0,
+      0,
+      110,
+      28,
+      130,
+      171,
+      73
+    ],
+    [
+      0,
+      0,
+      24,
+      724,
+      83,
+      41,
+      30
+    ],
+    [
+      0,
+      0,
+      49,
+      72,
+      413,
+      84,
+      3
+    ],
+    [
+      0,
+      0,
+      42,
+      60,
+      273,
+      223,
+      6
+    ],
+    [
+      0,
+      0,
+      70,
+      25,
+      12,
+      18,
+      271
+    ]
+  ],
+  "confusion_rows_true_cols_pred": [
+    "angry",
+    "disgust",
+    "fear",
+    "happy",
+    "neutral",
+    "sad",
+    "surprise"
+  ]
+}
