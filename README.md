@@ -55,4 +55,9 @@ python src/check_images.py            # check every image opens
 
 ## Use of AI assistance
 
-[FILL IN, in your own words: which parts you designed, ran and decided yourself; which code, documentation and literature checks were drafted or edited with AI assistance (name the tool); and how you verified that output (e.g., re-running scripts, checking every number against `results/`, reading the cited papers).]
+This project is part of my independent study of deep learning and computer vision, inspired by Stanford’s CS231n course project guidelines.
+
+I developed my own approach and worked on the implementation, using ChatGPT and Claude to clarify unfamiliar concepts, review code, troubleshoot errors, and explore potential improvements. I used their feedback to guide my revisions and test the implementation.
+
+AI also assisted with reviewing experimental interpretations and improving project documentation.
+AI also assisted with reviewing experimental interpretations and improving project documentation.
