@@ -53,6 +53,10 @@ python src/check_images.py            # check every image opens
 - Training budget: one small CNN, one seed (42), 10 epochs on CPU. Validation accuracy was still rising at epoch 10, so results are a lower bound on what longer training could reach, not a ceiling for the task.
 - Scope: facial-expression categories do not necessarily represent a person's actual emotional state. Nothing here supports clinical inference, diagnosis, or decisions about people.
 
-## Use of AI assistance
+## Use of AI Assistance
 
-[FILL IN, in your own words: which parts you designed, ran and decided yourself; which code, documentation and literature checks were drafted or edited with AI assistance (name the tool); and how you verified that output (e.g., re-running scripts, checking every number against `results/`, reading the cited papers).]
+I developed this project as part of my independent study of deep learning and computer vision, following the general project guidelines of Stanford’s CS231n.
+
+I first developed my own approach and worked on the implementation. When I encountered unfamiliar concepts, technical questions, or errors, I used AI tools such as ChatGPT and Claude to help me understand the underlying concepts, review my code, identify potential issues, and explore possible solutions. I used this feedback to guide my revisions and test the implementation.
+
+AI was also used to assist with reviewing experimental interpretations and revising project documentation. I take responsibility for the code, experimental results, and conclusions presented in this repository.
