@@ -60,4 +60,3 @@ This project is part of my independent study of deep learning and computer visio
 I developed my own approach and worked on the implementation, using ChatGPT and Claude to clarify unfamiliar concepts, review code, troubleshoot errors, and explore potential improvements. I used their feedback to guide my revisions and test the implementation.
 
 AI also assisted with reviewing experimental interpretations and improving project documentation.
-AI also assisted with reviewing experimental interpretations and improving project documentation.
