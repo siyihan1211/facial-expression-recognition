@@ -1,7 +1,7 @@
 Facial Expression Recognition — Project Brief
 
 Draft date: October 9, 2026
-Status: In progress — project design and baseline setup.
+Status: Experiments complete; test evaluated once (2026-12-01). Kaggle download details remain open in data_card.md. See README.md and experiments.csv.
 
 Research Question
 
@@ -14,7 +14,7 @@ Dataset
 * Dataset: FER2013, originally released for the 2013 Facial Expression Recognition Challenge.
 * Format: 48 × 48 grayscale facial images.
 * Classes (7): angry, disgust, fear, happy, sad, surprise, neutral.
-* Reported splits: Training 28,709 / Validation 3,589 / Test 3,589.
+* Splits used: Training 25,120 / Validation 3,589 / Test 7,178. Train before the validation split was 28,709; validation was carved out of train on 2026-11-25 (seed 42, stratified by class). Test is the full held-out test folder of this download (7,178 images), evaluated once after model selection.
 * Known limitations: Class imbalance, ambiguous labels, and differences between benchmark images and real-world conditions.
 
 See data_card.md for more details.
@@ -27,16 +27,16 @@ The first goal is to establish a working data-loading, training, and evaluation 
 
 Planned Experiments
 
-1. Data augmentation: Compare performance with and without augmentation.
-2. Class weighting: Evaluate whether class weighting improves performance on underrepresented categories.
-3. Transfer learning (optional): Experiment with a pretrained ResNet if time allows.
+1. Data augmentation: Done. Did not help (0.3196 vs 0.3266 with weights; 0.4851 vs 0.5177 without).
+2. Class weighting: Done, but inconclusive. The weighted runs failed to train in this setup (training loss stayed near chance); the unweighted run was best (0.5177 validation, 0.5143 test). Disgust was never predicted either way.
+3. Transfer learning (optional): Not pursued within the project timeline.
 
 Evaluation and Error Analysis
 
 * Validation accuracy.
 * Confusion matrix.
 * Per-class performance and misclassification examples.
-* Comparison with published research on human facial-expression confusion patterns.
+* Comparison with published research on human facial-expression confusion patterns. Done, qualitative comparison only; see literature_comparison.md.
 
 The main focus is understanding where the model makes mistakes, rather than maximizing accuracy alone.
 
@@ -71,6 +71,4 @@ These are planned milestones, not claims of completed work.
 
 Current Status
 
-In progress — project design and baseline setup.
-
-Results and experimental findings will be added only after actual training and evaluation.
+Experiments complete. Four runs (2x2 augmentation x class weights) plus a one-time test evaluation. Best: no class weights, no augmentation: 0.5177 validation, 0.5143 test (macro-F1 0.398). Error analysis and literature comparison: see literature_comparison.md and README.md. Remaining open item: Kaggle download URL, date and terms in data_card.md.

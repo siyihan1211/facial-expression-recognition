@@ -45,7 +45,7 @@ Exact counts after the validation split:
 
 Disgust is only 381 out of 25,120 in train after the split, about 1.5% of train. Happy is 6,313, about 16.6x disgust.
 
-Handling used: per-class performance reported for every run, and class weighting tested both ways. Weighting hurt (0.3266 with weights vs 0.5177 without, no augmentation). Disgust remained unpredicted in all runs.
+Handling used: per-class performance reported for every run, and class weighting tested both ways. In this setup (lr 0.001, one seed) the weighted runs failed to train (training loss stayed near chance), while the unweighted runs reached 0.5177 / 0.4851 validation accuracy, so whether weighting helps is not settled here. Disgust remained unpredicted in all runs.
 
 Label Quality
 

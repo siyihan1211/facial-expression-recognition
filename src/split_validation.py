@@ -1,6 +1,6 @@
 """Carve a stratified validation split out of data/train, by moving files.
 
-Her Kaggle download is image folders, not fer2013.csv:
+The Kaggle download is image folders, not fer2013.csv:
 data/train/<expression>/*.jpg and data/test/<expression>/*.jpg.
 There is no pre-made validation split, so this script creates one:
 data/val/<expression>/, moved out of data/train, stratified by class.
@@ -10,7 +10,7 @@ project brief (3,589). That is 12.5% of train (28,709), leaving
 train at 25,120. Per-class counts use the largest-remainder method
 with seed 42, so the run is reproducible and the split is recorded.
 
-Expected result, from her own 2026-11-17 counts (train 28,709):
+Expected result, from the 2026-11-17 counts (train 28,709):
 
     expression   train_before   val   train_after
     angry              3,995     499       3,496
@@ -109,7 +109,7 @@ def main():
             ok = False
         print(f"  {expression:10s} train {left:5d}  val {moved:4d}  {status}")
     if not ok:
-        print("Counts do not match the plan. Do not train yet; send a photo of this output.")
+        print("Counts do not match the plan. Do not train yet; save this output and check the split before training.")
         return 1
     print("\nDone. Next: re-run 'python src/load_data.py' will still count train/test only;")
     print("update data_card.md with the new train/val/test numbers, then build the baseline CNN.")
