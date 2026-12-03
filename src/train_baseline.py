@@ -122,10 +122,16 @@ def main():
     parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--smoke", action="store_true",
                         help="1 epoch on a small subset, to check the pipeline")
+
+    parser.add_argument("--seed", type=int, default=SEED,
+                        help="random seed (default 42)")
+    parser.add_argument("--overwrite", action="store_true",
+                        help="allow replacing existing full-run results")
+
     args = parser.parse_args()
 
-    random.seed(SEED)
-    torch.manual_seed(SEED)
+    random.seed(args.seed)
+    torch.manual_seed(args.seed)
     print(f"torch {torch.__version__}")
     if torch.cuda.is_available():
         device = torch.device("cuda")
@@ -165,7 +171,7 @@ def main():
     print(f"val total: {len(val_items)}")
     print(f"class weights: {[round(float(w), 3) for w in weights]}")
 
-    gen = torch.Generator().manual_seed(SEED)
+    gen = torch.Generator().manual_seed(args.seed)
     train_loader = DataLoader(
         FERDataset(train_items), batch_size=args.batch_size,
         shuffle=True, num_workers=0, generator=gen,
@@ -180,9 +186,17 @@ def main():
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr,
                                  weight_decay=1e-4)
 
+    run_name = "baseline" if args.seed == SEED else f"baseline_seed{args.seed}"
     results_dir = root / "results"
-    results_dir.mkdir(exist_ok=True)
-    best_path = results_dir / "baseline_best.pt"
+    if args.smoke:
+        results_dir = results_dir / "smoke"
+    results_dir.mkdir(parents=True, exist_ok=True)
+    metrics_path = results_dir / f"{run_name}_metrics.json"
+    if metrics_path.exists() and not args.smoke and not args.overwrite:
+        print(f"Refusing to overwrite existing results: {metrics_path}")
+        print("Use a different --seed, or pass --overwrite.")
+        return 3
+    best_path = results_dir / f"{run_name}_best.pt"
     best_acc = -1.0
     best_epoch = -1
     history = []
@@ -229,7 +243,7 @@ def main():
             "accuracy": int(confusion[i, i]) / row if row else 0.0,
         })
     metrics = {
-        "seed": SEED, "epochs": args.epochs,
+        "seed": args.seed, "epochs": args.epochs,
         "batch_size": args.batch_size, "lr": args.lr,
         "smoke": args.smoke, "device": str(device),
         "train_counts": counts, "val_total": len(val_items),
@@ -239,9 +253,9 @@ def main():
         "confusion": confusion.tolist(),
         "confusion_rows_true_cols_pred": CLASSES,
     }
-    with open(results_dir / "baseline_metrics.json", "w") as f:
+    with open(metrics_path, "w") as f:
         json.dump(metrics, f, indent=2)
-    with open(results_dir / "baseline_confusion.csv", "w", newline="") as f:
+    with open(results_dir / f"{run_name}_confusion.csv", "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["true \\ pred"] + CLASSES)
         for i, expression in enumerate(CLASSES):
@@ -252,7 +266,7 @@ def main():
         print(f"  {row['class']:10s} {row['correct']:4d}/{row['total']:4d} "
               f"= {row['accuracy']:.4f}")
     print(f"Saved: {best_path}")
-    print(f"Saved: {results_dir / 'baseline_metrics.json'}")
+    print(f"Saved: {metrics_path}")
     return 0
 
 

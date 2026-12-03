@@ -221,3 +221,8 @@ __marimo__/
 
 data/
 .DS_Store
+
+results/smoke/
+*.pt
+.venv312/
+.idea/
