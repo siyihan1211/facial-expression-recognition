@@ -6,10 +6,9 @@ and model selection, and it must stay that way: do not use the
 test accuracy to pick another model, change epochs, or retrain.
 If more training is planned, do not run this yet.
 
-This file reuses the baseline's model, data listing and evaluation
-code, so it differs from training only in that it loads a saved
-checkpoint and evaluates it once on test data. Do not edit
-train_baseline.py for this run.
+This file reuses the shared model, data listing, preprocessing and
+evaluation code in src/fer_common.py, so it differs from training only
+in that it loads a saved checkpoint and evaluates it once on test data.
 
 Default checkpoint is the no-class-weights run, the best on
 validation so far (0.5177 at epoch 10). Point --checkpoint at a
@@ -33,28 +32,9 @@ import sys
 from pathlib import Path
 
 import torch
-from PIL import Image
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader
 
-from train_baseline import CLASSES, SEED, SmallCNN, evaluate, list_files
-
-
-class FERDataset(Dataset):
-    """Same preprocessing as the baseline; never augmented."""
-
-    def __init__(self, items):
-        self.items = items
-
-    def __len__(self):
-        return len(self.items)
-
-    def __getitem__(self, i):
-        path, label = self.items[i]
-        img = Image.open(path).convert("L").resize((48, 48))
-        x = torch.frombuffer(bytearray(img.tobytes()), dtype=torch.uint8).clone()
-        x = x.float().view(1, 48, 48) / 255.0
-        x = (x - 0.5) / 0.5
-        return x, label
+from fer_common import CLASSES, SEED, FERDataset, SmallCNN, evaluate, list_files
 
 
 def main():

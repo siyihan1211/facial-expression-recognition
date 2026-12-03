@@ -1,9 +1,9 @@
 """Comparison experiments for FER2013: augmentation on/off, class weighting on/off.
 
-Companion to src/train_baseline.py. This file imports the baseline's
-model, data listing and evaluation code, so a comparison run differs
-from the baseline in ONLY the flagged change. Do not edit
-train_baseline.py for these runs.
+Companion to src/train_baseline.py. Both scripts import the same
+model, data listing, preprocessing and evaluation code from
+src/fer_common.py, so a comparison run differs from the baseline in
+ONLY the flagged change.
 
 What changes, and only that:
   --augment           Training images get a random horizontal flip,
@@ -14,7 +14,7 @@ What changes, and only that:
                       class weights. The baseline run used weights.
 
 Everything else is identical to the baseline: same model, same seed
-(42), same data order, same optimizer, same 10 epochs, same split
+(42 unless --seed is given), same data order, same optimizer, same 10 epochs, same split
 files. Test data (data/test) is never used here.
 
 Outputs (in results/, named by --tag):
@@ -46,48 +46,10 @@ import time
 
 import torch
 import torch.nn as nn
-from PIL import Image
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader
 
-from train_baseline import CLASSES, SEED, SmallCNN, evaluate, list_files
-
-
-def augment_image(img):
-    """Random flip / rotation / shift on one 48x48 grayscale PIL image."""
-    if random.random() < 0.5:
-        img = img.transpose(Image.FLIP_LEFT_RIGHT)
-    angle = random.uniform(-10.0, 10.0)
-    if angle:
-        img = img.rotate(angle, resample=Image.BILINEAR, fillcolor=128)
-    dx = random.randint(-4, 4)
-    dy = random.randint(-4, 4)
-    if dx or dy:
-        img = img.transform(
-            (48, 48), Image.AFFINE, (1, 0, -dx, 0, 1, -dy),
-            resample=Image.BILINEAR, fillcolor=128,
-        )
-    return img
-
-
-class AugFERDataset(Dataset):
-    """Same preprocessing as the baseline; augmentation is train-only."""
-
-    def __init__(self, items, augment=False):
-        self.items = items
-        self.augment = augment
-
-    def __len__(self):
-        return len(self.items)
-
-    def __getitem__(self, i):
-        path, label = self.items[i]
-        img = Image.open(path).convert("L").resize((48, 48))
-        if self.augment:
-            img = augment_image(img)
-        x = torch.frombuffer(bytearray(img.tobytes()), dtype=torch.uint8).clone()
-        x = x.float().view(1, 48, 48) / 255.0
-        x = (x - 0.5) / 0.5
-        return x, label
+from fer_common import (CLASSES, SEED, FERDataset, SmallCNN, evaluate,
+                        list_files)
 
 
 def main():
@@ -170,12 +132,12 @@ def main():
 
     gen = torch.Generator().manual_seed(args.seed)
     train_loader = DataLoader(
-        AugFERDataset(train_items, augment=args.augment),
+        FERDataset(train_items, augment=args.augment),
         batch_size=args.batch_size, shuffle=True, num_workers=0,
         generator=gen,
     )
     val_loader = DataLoader(
-        AugFERDataset(val_items, augment=False),
+        FERDataset(val_items, augment=False),
         batch_size=args.batch_size, shuffle=False, num_workers=0,
     )
 

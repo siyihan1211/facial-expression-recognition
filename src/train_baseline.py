@@ -20,6 +20,7 @@ Run a smoke test first (1 epoch, small subset) before the full run:
 Full run (10 epochs by default):
     python src/train_baseline.py
 Run from the repo root. Needs torch and Pillow installed.
+Data listing, preprocessing, model and evaluation live in src/fer_common.py.
 """
 
 from pathlib import Path
@@ -32,88 +33,10 @@ import time
 
 import torch
 import torch.nn as nn
-from PIL import Image
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader
 
-CLASSES = ["angry", "disgust", "fear", "happy", "neutral", "sad", "surprise"]
-IMAGE_ENDINGS = {".jpg", ".jpeg", ".png"}
-SEED = 42
-
-
-def list_files(split_dir):
-    """Return {class: [paths]} for one split folder."""
-    out = {}
-    for idx, expression in enumerate(CLASSES):
-        folder = split_dir / expression
-        if not folder.is_dir():
-            print(f"Missing folder: {folder}")
-            return None
-        files = sorted(
-            p for p in folder.iterdir()
-            if p.is_file() and p.suffix.lower() in IMAGE_ENDINGS
-        )
-        out[expression] = files
-    return out
-
-
-class FERDataset(Dataset):
-    def __init__(self, items):
-        self.items = items
-
-    def __len__(self):
-        return len(self.items)
-
-    def __getitem__(self, i):
-        path, label = self.items[i]
-        img = Image.open(path).convert("L").resize((48, 48))
-        x = torch.frombuffer(bytearray(img.tobytes()), dtype=torch.uint8).clone()
-        x = x.float().view(1, 48, 48) / 255.0
-        x = (x - 0.5) / 0.5
-        return x, label
-
-
-class SmallCNN(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.features = nn.Sequential(
-            nn.Conv2d(1, 32, 3, padding=1), nn.BatchNorm2d(32),
-            nn.ReLU(), nn.MaxPool2d(2),
-            nn.Conv2d(32, 64, 3, padding=1), nn.BatchNorm2d(64),
-            nn.ReLU(), nn.MaxPool2d(2),
-            nn.Conv2d(64, 128, 3, padding=1), nn.BatchNorm2d(128),
-            nn.ReLU(), nn.MaxPool2d(2),
-        )
-        self.classifier = nn.Sequential(
-            nn.Flatten(),
-            nn.Dropout(0.25),
-            nn.Linear(128 * 6 * 6, 128), nn.ReLU(),
-            nn.Dropout(0.5),
-            nn.Linear(128, 7),
-        )
-
-    def forward(self, x):
-        return self.classifier(self.features(x))
-
-
-def evaluate(model, loader, device):
-    model.eval()
-    correct = 0
-    total = 0
-    loss_sum = 0.0
-    confusion = torch.zeros(7, 7, dtype=torch.long)
-    criterion = nn.CrossEntropyLoss()
-    with torch.no_grad():
-        for x, y in loader:
-            x, y = x.to(device), y.to(device)
-            out = model(x)
-            loss_sum += criterion(out, y).item() * len(y)
-            pred = out.argmax(dim=1)
-            correct += (pred == y).sum().item()
-            total += len(y)
-            for t, p in zip(y.tolist(), pred.tolist()):
-                confusion[t, p] += 1
-    return loss_sum / total, correct / total, confusion
-
+from fer_common import (CLASSES, SEED, FERDataset, SmallCNN, evaluate,
+                        list_files)
 
 def main():
     parser = argparse.ArgumentParser()
