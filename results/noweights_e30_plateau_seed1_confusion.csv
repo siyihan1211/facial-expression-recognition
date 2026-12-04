@@ -1,0 +1,8 @@
+true \ pred,angry,disgust,fear,happy,neutral,sad,surprise
+angry,209,0,62,29,59,127,13
+disgust,28,0,10,4,2,11,0
+fear,59,0,177,16,41,155,64
+happy,28,0,20,729,63,42,20
+neutral,37,0,33,62,344,135,10
+sad,51,0,51,45,105,347,5
+surprise,11,0,62,14,8,11,290

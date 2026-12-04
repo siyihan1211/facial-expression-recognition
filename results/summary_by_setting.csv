@@ -1,0 +1,8 @@
+setting,n_seeds,seeds,val_acc_mean,val_acc_sd,val_macro_f1_mean,val_macro_f1_sd,val_acc_clean_mean,val_acc_clean_sd,n_clean_scored
+aug,1,42,0.3196,0.0,0.1755,0.0,0.311,0.0,1
+aug_noweights,1,42,0.4851,0.0,0.3588,0.0,0.4806,0.0,1
+baseline,1,42,0.3266,0.0,0.1893,0.0,0.3194,0.0,1
+noweights_e30,3,42 1 2,0.5709,0.0031,0.482,0.0211,0.5563,0.0041,3
+noweights_e30_plateau,3,42 1 2,0.5811,0.0029,0.4829,0.0068,0.5665,0.0044,3
+noweights,1,42,0.5177,0.0,0.4042,0.0,0.5113,0.0,1
+sqrtw_e30_plateau,3,42 1 2,0.5606,0.0038,0.5052,0.038,0.5457,0.0015,3

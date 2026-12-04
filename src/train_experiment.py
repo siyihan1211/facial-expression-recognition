@@ -17,6 +17,9 @@ What changes, and only that:
   --scheduler plateau Halve the learning rate when validation accuracy
                       has not improved for 2 epochs.
   --epochs N          Train longer than the default 10 epochs.
+  --model resnet18    ImageNet-pretrained ResNet18 instead of SmallCNN
+                      (needs torchvision). Run names start with
+                      "resnet18_".
 
 Everything else is identical to the baseline: same model, same seed
 (42 unless --seed is given), same data order, same optimizer, same
@@ -57,8 +60,8 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
 
-from fer_common import (CLASSES, SEED, FERDataset, SmallCNN, evaluate,
-                        list_files)
+from fer_common import (CLASSES, MODELS, SEED, FERDataset, build_model,
+                        evaluate, list_files)
 
 
 def main():
@@ -73,6 +76,8 @@ def main():
     parser.add_argument("--weight-mode", choices=["inverse", "sqrt"],
                         default="inverse",
                         help="class weights: inverse frequency (V1) or its square root")
+    parser.add_argument("--model", choices=list(MODELS), default="smallcnn",
+                        help="smallcnn (default) or resnet18 (pretrained)")
     parser.add_argument("--scheduler", choices=["none", "plateau"],
                         default="none",
                         help="plateau: halve lr after 2 epochs without val improvement")
@@ -93,6 +98,8 @@ def main():
         # Built from the flags, so V1 names stay the same
         # (aug, noweights, aug_noweights) and new settings get new names.
         parts = []
+        if args.model != "smallcnn":
+            parts.append(args.model)
         if args.augment:
             parts.append("aug")
         if args.no_class_weights:
@@ -171,7 +178,9 @@ def main():
         batch_size=args.batch_size, shuffle=False, num_workers=0,
     )
 
-    model = SmallCNN().to(device)
+    model = build_model(args.model).to(device)
+    print(f"model: {args.model}  parameters: "
+          f"{sum(p.numel() for p in model.parameters()):,}")
     if args.no_class_weights:
         criterion = nn.CrossEntropyLoss()
     else:
@@ -248,7 +257,8 @@ def main():
             "accuracy": int(confusion[i, i]) / row if row else 0.0,
         })
     metrics = {
-        "experiment": run_name, "seed": args.seed, "epochs": args.epochs,
+        "experiment": run_name, "model": args.model,
+        "seed": args.seed, "epochs": args.epochs,
         "batch_size": args.batch_size, "lr": args.lr,
         "augment": args.augment,
         "weight_mode": "none" if args.no_class_weights else args.weight_mode,

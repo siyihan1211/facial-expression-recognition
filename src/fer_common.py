@@ -1,5 +1,5 @@
 """Shared pieces for the FER2013 scripts: classes, file listing,
-preprocessing, the SmallCNN model and evaluation.
+preprocessing, the models (SmallCNN and ResNet18) and evaluation.
 
 Every training and evaluation script imports from here, so the data
 preprocessing and the model are defined in exactly one place. Change
@@ -98,6 +98,56 @@ class SmallCNN(nn.Module):
 
     def forward(self, x):
         return self.classifier(self.features(x))
+
+
+class ResNet18FER(nn.Module):
+    """ImageNet-pretrained ResNet18, adapted to 48x48 grayscale input.
+
+    The shared preprocessing gives 1-channel images normalized to [-1, 1].
+    Inside the model they are mapped back to [0, 1], copied to 3 channels,
+    upsampled (default 96x96, so the pretrained first layers are not fed
+    tiny images) and normalized with ImageNet statistics. The final layer
+    is replaced with a 7-class layer. Needs torchvision (0.17.2 for
+    torch 2.2.2); the pretrained weights download once (~45 MB).
+    """
+
+    def __init__(self, pretrained=True, size=96):
+        super().__init__()
+        from torchvision.models import ResNet18_Weights, resnet18
+        weights = ResNet18_Weights.IMAGENET1K_V1 if pretrained else None
+        self.net = resnet18(weights=weights)
+        self.net.fc = nn.Linear(self.net.fc.in_features, len(CLASSES))
+        self.size = size
+        self.register_buffer(
+            "mean", torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1))
+        self.register_buffer(
+            "std", torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1))
+
+    def forward(self, x):
+        x = x * 0.5 + 0.5                  # undo (x - 0.5) / 0.5 -> [0, 1]
+        x = x.repeat(1, 3, 1, 1)           # gray -> 3 channels
+        if self.size != x.shape[-1]:
+            x = nn.functional.interpolate(
+                x, size=(self.size, self.size),
+                mode="bilinear", align_corners=False)
+        return self.net((x - self.mean) / self.std)
+
+
+MODELS = ("smallcnn", "resnet18")
+
+
+def build_model(name="smallcnn", pretrained=True):
+    """Return a fresh model by name. pretrained only affects resnet18."""
+    if name == "smallcnn":
+        return SmallCNN()
+    if name == "resnet18":
+        return ResNet18FER(pretrained=pretrained)
+    raise ValueError(f"unknown model: {name}")
+
+
+def model_name_for_run(run):
+    """Run names for ResNet18 start with 'resnet18'; all others are SmallCNN."""
+    return "resnet18" if run.startswith("resnet18") else "smallcnn"
 
 
 def evaluate(model, loader, device):

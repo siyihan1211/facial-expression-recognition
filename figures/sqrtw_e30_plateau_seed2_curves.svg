@@ -1,0 +1,35 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='700' height='420' viewBox='0 0 700 420' font-family='Helvetica, Arial, sans-serif'>
+<rect width='700' height='420' fill='#ffffff'/>
+<text x='60' y='28' font-size='16' font-weight='600' fill='#191919'>sqrtw_e30_plateau_seed2: accuracy per epoch</text>
+<line x1='60' x2='520' y1='370.0' y2='370.0' stroke='#e5e5e5' stroke-width='1'/>
+<text x='52' y='374.0' font-size='11' text-anchor='end' fill='#666666'>0.0</text>
+<line x1='60' x2='520' y1='316.7' y2='316.7' stroke='#e5e5e5' stroke-width='1'/>
+<text x='52' y='320.7' font-size='11' text-anchor='end' fill='#666666'>0.1</text>
+<line x1='60' x2='520' y1='263.3' y2='263.3' stroke='#e5e5e5' stroke-width='1'/>
+<text x='52' y='267.3' font-size='11' text-anchor='end' fill='#666666'>0.2</text>
+<line x1='60' x2='520' y1='210.0' y2='210.0' stroke='#e5e5e5' stroke-width='1'/>
+<text x='52' y='214.0' font-size='11' text-anchor='end' fill='#666666'>0.3</text>
+<line x1='60' x2='520' y1='156.7' y2='156.7' stroke='#e5e5e5' stroke-width='1'/>
+<text x='52' y='160.7' font-size='11' text-anchor='end' fill='#666666'>0.4</text>
+<line x1='60' x2='520' y1='103.3' y2='103.3' stroke='#e5e5e5' stroke-width='1'/>
+<text x='52' y='107.3' font-size='11' text-anchor='end' fill='#666666'>0.5</text>
+<line x1='60' x2='520' y1='50.0' y2='50.0' stroke='#e5e5e5' stroke-width='1'/>
+<text x='52' y='54.0' font-size='11' text-anchor='end' fill='#666666'>0.6</text>
+<text x='60.0' y='388' font-size='11' text-anchor='middle' fill='#666666'>1</text>
+<text x='123.4' y='388' font-size='11' text-anchor='middle' fill='#666666'>5</text>
+<text x='202.8' y='388' font-size='11' text-anchor='middle' fill='#666666'>10</text>
+<text x='282.1' y='388' font-size='11' text-anchor='middle' fill='#666666'>15</text>
+<text x='361.4' y='388' font-size='11' text-anchor='middle' fill='#666666'>20</text>
+<text x='440.7' y='388' font-size='11' text-anchor='middle' fill='#666666'>25</text>
+<text x='520.0' y='388' font-size='11' text-anchor='middle' fill='#666666'>30</text>
+<text x='290.0' y='410' font-size='12' text-anchor='middle' fill='#666666'>Epoch</text>
+<text x='16' y='210.0' font-size='12' fill='#666666' text-anchor='middle' transform='rotate(-90 16 210.0)'>Accuracy</text>
+<polyline points='60.0,192.3 75.9,162.1 91.7,130.9 107.6,120.2 123.4,124.1 139.3,113.1 155.2,118.1 171.0,116.6 186.9,125.1 202.8,105.0 218.6,104.7 234.5,106.1 250.3,102.7 266.2,103.0 282.1,100.6 297.9,102.8 313.8,96.6 329.7,101.0 345.5,99.1 361.4,97.0 377.2,92.1 393.1,88.0 409.0,89.3 424.8,83.3 440.7,83.5 456.6,81.4 472.4,77.4 488.3,78.1 504.1,72.9 520.0,76.7' fill='none' stroke='#257de0' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='504.1' cy='72.9' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'/>
+<polyline points='60.0,235.4 75.9,205.7 91.7,189.6 107.6,178.0 123.4,170.3 139.3,164.9 155.2,161.5 171.0,158.2 186.9,156.6 202.8,151.2 218.6,147.8 234.5,145.7 250.3,144.2 266.2,142.8 282.1,140.8 297.9,140.3 313.8,137.3 329.7,136.2 345.5,135.0 361.4,129.2 377.2,123.0 393.1,113.8 409.0,110.9 424.8,103.5 440.7,96.8 456.6,89.7 472.4,83.7 488.3,80.6 504.1,73.8 520.0,71.1' fill='none' stroke='#f47230' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='520.0' cy='71.1' r='4' fill='#f47230' stroke='#ffffff' stroke-width='2'/>
+<line x1='536' x2='554' y1='60' y2='60' stroke='#257de0' stroke-width='3' stroke-linecap='round'/>
+<text x='560' y='64' font-size='12' fill='#191919'>validation <tspan fill='#666666'>max 0.557</tspan></text>
+<line x1='536' x2='554' y1='82' y2='82' stroke='#f47230' stroke-width='3' stroke-linecap='round'/>
+<text x='560' y='86' font-size='12' fill='#191919'>train <tspan fill='#666666'>max 0.560</tspan></text>
+</svg>

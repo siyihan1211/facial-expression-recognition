@@ -158,11 +158,15 @@ def main():
     if not runs:
         print(f"No metrics files found in {results_dir}")
         return 1
-    if len(runs) > len(SERIES):
-        print(f"{len(runs)} runs: comparison figure shows the first {len(SERIES)}.")
-    line_chart("Validation accuracy per epoch, all runs",
+    # The comparison figure shows one run per setting (the seed-42 run),
+    # so extra seeds do not crowd it.
+    main_runs = [(run, m) for run, m in runs if "_seed" not in run]
+    if len(main_runs) > len(SERIES):
+        print(f"{len(main_runs)} settings: comparison figure shows the first "
+              f"{len(SERIES)}.")
+    line_chart("Validation accuracy per epoch, all settings (seed 42)",
                [(run, SERIES[k], [e["val_acc"] for e in m["history"]])
-                for k, (run, m) in enumerate(runs[: len(SERIES)])],
+                for k, (run, m) in enumerate(main_runs[: len(SERIES)])],
                out_dir / "val_accuracy_all_runs.svg")
     print("Saved: figures/val_accuracy_all_runs.svg")
     return 0
