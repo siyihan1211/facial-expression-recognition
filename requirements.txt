@@ -1,5 +1,6 @@
-# FER2013 small-CNN project. Python 3.12, CPU-only.
-# The code uses torch + Pillow only (no NumPy needed).
-# Versions confirmed with pip in .venv312 on 2026-12-03.
+# FER2013 project. Python 3.12, CPU-only.
+# Versions confirmed with pip in .venv312 on 2026-12-04.
 torch==2.2.2
+torchvision==0.17.2
 Pillow==13.0.0
+numpy==1.26.4
