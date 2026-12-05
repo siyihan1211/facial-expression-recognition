@@ -25,7 +25,7 @@ import sys
 import torch
 from torch.utils.data import DataLoader
 
-from fer_common import CLASSES, FERDataset, SmallCNN, list_files
+from fer_common import CLASSES, FERDataset, build_model, list_files, model_name_for_run
 
 
 def copied_val_files(dup_path):
@@ -99,7 +99,8 @@ def main():
         if not ckpt.exists():
             print(f"Not found: {ckpt}")
             continue
-        model = SmallCNN().to(device)
+        run = ckpt.name[: -len("_best.pt")]
+        model = build_model(model_name_for_run(run), pretrained=False).to(device)
         model.load_state_dict(torch.load(ckpt, map_location=device))
         model.eval()
         preds = []
@@ -112,7 +113,6 @@ def main():
         acc_all, f1_all = score(pairs)
         acc_clean, f1_clean = score(clean)
         acc_dup, _ = score(dup)
-        run = ckpt.name[: -len("_best.pt")]
         rows.append({"run": run, "val_acc_all": round(acc_all, 4),
                      "val_acc_clean": round(acc_clean, 4),
                      "val_acc_copied": round(acc_dup, 4),
