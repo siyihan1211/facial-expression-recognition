@@ -1,0 +1,160 @@
+{
+  "experiment": "noweights_e30_plateau_seed1",
+  "model": "smallcnn",
+  "checkpoint": "results/noweights_e30_plateau_seed1_best.pt",
+  "test_total": 7178,
+  "test_clean_total": 6610,
+  "test_accuracy": 0.5730008358874338,
+  "test_macro_f1": 0.478621208097611,
+  "test_accuracy_clean": 0.554160363086233,
+  "test_macro_f1_clean": 0.4571606566883814,
+  "per_class_recall": {
+    "angry": 0.4279749478079332,
+    "disgust": 0.0,
+    "fear": 0.330078125,
+    "happy": 0.8111612175873731,
+    "neutral": 0.5296025952960259,
+    "sad": 0.5388933440256616,
+    "surprise": 0.7232250300842359
+  },
+  "confusion": [
+    [
+      410,
+      0,
+      119,
+      61,
+      98,
+      249,
+      21
+    ],
+    [
+      54,
+      0,
+      19,
+      5,
+      7,
+      24,
+      2
+    ],
+    [
+      118,
+      0,
+      338,
+      47,
+      88,
+      316,
+      117
+    ],
+    [
+      53,
+      0,
+      53,
+      1439,
+      112,
+      76,
+      41
+    ],
+    [
+      75,
+      0,
+      76,
+      104,
+      653,
+      311,
+      14
+    ],
+    [
+      141,
+      0,
+      131,
+      74,
+      215,
+      672,
+      14
+    ],
+    [
+      14,
+      0,
+      121,
+      47,
+      19,
+      29,
+      601
+    ]
+  ],
+  "confusion_clean": [
+    [
+      356,
+      0,
+      114,
+      61,
+      98,
+      242,
+      21
+    ],
+    [
+      37,
+      0,
+      12,
+      5,
+      6,
+      18,
+      2
+    ],
+    [
+      113,
+      0,
+      285,
+      47,
+      88,
+      297,
+      100
+    ],
+    [
+      53,
+      0,
+      52,
+      1384,
+      112,
+      76,
+      40
+    ],
+    [
+      75,
+      0,
+      75,
+      103,
+      616,
+      306,
+      14
+    ],
+    [
+      138,
+      0,
+      128,
+      73,
+      213,
+      637,
+      14
+    ],
+    [
+      14,
+      0,
+      107,
+      46,
+      18,
+      29,
+      385
+    ]
+  ],
+  "confusion_rows_true_cols_pred": [
+    "angry",
+    "disgust",
+    "fear",
+    "happy",
+    "neutral",
+    "sad",
+    "surprise"
+  ],
+  "note": "Final V2 test evaluation; settings chosen on validation only. The test set was used once before, in V1."
+}

@@ -1,0 +1,160 @@
+{
+  "experiment": "resnet18_noweights_e15_plateau_lr0.0001_seed1",
+  "model": "resnet18",
+  "checkpoint": "results/resnet18_noweights_e15_plateau_lr0.0001_seed1_best.pt",
+  "test_total": 7178,
+  "test_clean_total": 6610,
+  "test_accuracy": 0.6575647812761215,
+  "test_macro_f1": 0.6488876329559835,
+  "test_accuracy_clean": 0.6331316187594553,
+  "test_macro_f1_clean": 0.6097535192214936,
+  "per_class_recall": {
+    "angry": 0.5918580375782881,
+    "disgust": 0.5945945945945946,
+    "fear": 0.4833984375,
+    "happy": 0.8483652762119503,
+    "neutral": 0.6188158961881589,
+    "sad": 0.5340817963111467,
+    "surprise": 0.7918170878459687
+  },
+  "confusion": [
+    [
+      567,
+      7,
+      91,
+      50,
+      101,
+      115,
+      27
+    ],
+    [
+      24,
+      66,
+      3,
+      5,
+      6,
+      6,
+      1
+    ],
+    [
+      118,
+      0,
+      495,
+      47,
+      104,
+      184,
+      76
+    ],
+    [
+      57,
+      0,
+      32,
+      1505,
+      88,
+      63,
+      29
+    ],
+    [
+      88,
+      2,
+      71,
+      99,
+      763,
+      188,
+      22
+    ],
+    [
+      136,
+      7,
+      122,
+      83,
+      207,
+      666,
+      26
+    ],
+    [
+      29,
+      0,
+      53,
+      38,
+      28,
+      25,
+      658
+    ]
+  ],
+  "confusion_clean": [
+    [
+      505,
+      7,
+      89,
+      50,
+      100,
+      114,
+      27
+    ],
+    [
+      21,
+      39,
+      3,
+      4,
+      6,
+      6,
+      1
+    ],
+    [
+      115,
+      0,
+      410,
+      47,
+      103,
+      183,
+      72
+    ],
+    [
+      57,
+      0,
+      32,
+      1450,
+      87,
+      63,
+      28
+    ],
+    [
+      88,
+      2,
+      71,
+      99,
+      720,
+      187,
+      22
+    ],
+    [
+      134,
+      7,
+      119,
+      83,
+      205,
+      629,
+      26
+    ],
+    [
+      28,
+      0,
+      50,
+      36,
+      28,
+      25,
+      432
+    ]
+  ],
+  "confusion_rows_true_cols_pred": [
+    "angry",
+    "disgust",
+    "fear",
+    "happy",
+    "neutral",
+    "sad",
+    "surprise"
+  ],
+  "note": "Final V2 test evaluation; settings chosen on validation only. The test set was used once before, in V1."
+}
