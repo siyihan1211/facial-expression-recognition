@@ -1,62 +1,154 @@
-# facial-expression-recognition
+# Facial Expression Recognition
 
-An independent computer vision project exploring facial expression classification and error analysis using deep learning.
+An independent computer vision project inspired by Stanford's CS231n project guidelines. I investigate how training choices and model design affect facial-expression classification on FER2013, with particular attention to class imbalance, data leakage, and the relationship between model errors and findings from human perception research.
+
+## Key findings
+
+- An ImageNet-pretrained ResNet18 reached 65.45 ± 0.30% test accuracy and 0.642 macro-F1 (three seeds), compared with 56.94 ± 0.66% and 0.474 for the best SmallCNN. The gap persisted on test images without exact cross-split duplicates (62.99% vs. 55.03%).
+- For SmallCNN, training for 30 instead of 10 epochs and adding a plateau scheduler raised validation accuracy from 51.77% to 58.11 ± 0.29%. Inverse-frequency class weights prevented training under the initial setup; square-root weights trained normally but gave unstable gains on the rare disgust class.
+- A duplicate audit found 1,516 groups of pixel-identical images (752 spanning splits, 57 with conflicting labels). Excluding cross-split copies lowered accuracy by about 1.5–2.5 percentage points without changing the model ranking.
+- ResNet18 roughly halved SmallCNN's dominant "negative expression → sad" errors and recognized disgust (58.79% vs. 0% recall), but its confusion rates did not move closer to those reported for human observers (e.g., angry → disgust).
+
+## Research questions
+
+1. How do augmentation, class weighting, training duration, and learning-rate scheduling affect SmallCNN performance?
+2. How does an ImageNet-pretrained ResNet18 compare with SmallCNN, including on evaluation images without exact cross-split duplicates?
+3. How do their error patterns differ, and where do they overlap with or diverge from reported human facial-expression confusions?
+
+## Data and evaluation
+
+FER2013 contains 35,887 grayscale facial images (48 × 48 pixels) across seven expression labels. The image-folder distribution used here was split into 25,120 training, 3,589 validation, and 7,178 test images. Validation was sampled from the original training folder with class stratification and seed 42. See [Data Card](data_card.md) for class counts, preprocessing, provenance limitations, and the duplicate audit.
+
+Exact pixel duplicates were identified using SHA-1 hashes of the standardized grayscale images. Clean validation excludes 258 images with a matching training image (3,331 remain). Clean test excludes 568 images with a match in training or validation (6,610 remain). These are evaluation subsets, not newly collected independent datasets; training data was not deduplicated.
+
+## Models and experimental design
+
+- **SmallCNN:** three convolutional blocks with batch normalization, ReLU and max pooling, followed by a dropout-regularized classifier.
+- **ResNet18:** ImageNet-pretrained model adapted to grayscale input by repeating channels, resizing to 96 × 96, applying ImageNet normalization, and replacing the classification head with seven outputs.
+- **V1:** four 10-epoch SmallCNN runs (seed 42), crossing augmentation with inverse-frequency weighting.
+- **V2:** three SmallCNN configurations (30 epochs) and one ResNet18 configuration (15 epochs), each trained with seeds 42, 1 and 2. Adam, batch size 64, and weight decay 0.0001 were used; initial learning rates were 0.001 for SmallCNN and 0.0001 for ResNet18. The plateau scheduler (PyTorch ReduceLROnPlateau, mode max, factor 0.5, patience 2) halves the learning rate after three consecutive epochs without an improvement in validation accuracy. Checkpoints were selected by validation accuracy.
 
 ## Results
 
-Validation set: 3,589 images (stratified split, seed 42). Test set (7,178 images) evaluated once, after model selection, on the selected no-weights run: test accuracy 0.5143 (validation 0.5177).
+### V1: initial 2 × 2 comparison
 
-| Run | Best validation accuracy | Best epoch | Macro-F1 |
-| --- | --- | --- | --- |
-| Baseline: class weights, no augmentation | 0.3266 | 3 | 0.189 |
-| + Data augmentation | 0.3196 | 5 | 0.176 |
-| No class weights | 0.5177 | 10 | 0.404 |
-| + Data augmentation, no class weights | 0.4851 | 9 | 0.359 |
+| Setting | Validation accuracy | Validation macro-F1 |
+|---|---:|---:|
+| Inverse-frequency weights | 32.66% | 0.1893 |
+| Weights + augmentation | 31.96% | 0.1755 |
+| No weights | 51.77% | 0.4042 |
+| No weights + augmentation | 48.51% | 0.3588 |
 
-Baseline per-class recall: happy 0.85, surprise 0.70, fear 0.21, neutral 0.03, angry 0.00, disgust 0.00, sad 0.00. The weighted baseline did not learn well: it predicts happy for most validation faces, including 77% of angry and 80% of sad images (see `results/baseline_confusion.csv`). Later epochs fell back to ~0.25 validation accuracy while training accuracy stayed near 0.25.
+The inverse-frequency weighted runs performed poorly under the initial training setup. Removing weighting improved validation accuracy by 19.11 percentage points without augmentation. The selected V1 unweighted model achieved 51.43% test accuracy and 0.398 test macro-F1. This was an earlier evaluation of the same test set used in V2.
 
-Data augmentation did not help (0.3196 at epoch 5); the model still predicted happy for 76% of validation images, and neutral, sad and disgust stayed at 0. Removing the class weights helped substantially (0.5177 at epoch 10): neutral recall rose to 0.53, sad to 0.49, and predictions spread across classes, though disgust was still never predicted. The no-weights run was still improving at epoch 10, so more epochs may help further.
+### V2: multi-seed validation results
 
-Test (selected run, one-time evaluation, 7,178 images): accuracy 0.5143, macro-F1 0.398. Per-class test recall: happy 0.88, surprise 0.65, neutral 0.55, sad 0.49, fear 0.17, angry 0.13, disgust 0.00. Largest test confusions: angry -> sad 40.3%, fear -> sad 31.3%, sad -> neutral 25.3% (see `results/test_noweights_confusion.csv`).
+Mean ± sample standard deviation across seeds 42, 1 and 2. Accuracy is expressed as a percentage; macro-F1 is on a 0–1 scale.
 
-## Discussion
+| Setting | Validation accuracy | Validation macro-F1 | Clean validation accuracy |
+|---|---:|---:|---:|
+| SmallCNN, unweighted, 30 epochs | 57.09 ± 0.31% | 0.4820 ± 0.0211 | 55.63 ± 0.41% |
+| SmallCNN, unweighted + plateau | 58.11 ± 0.29% | 0.4829 ± 0.0068 | 56.65 ± 0.44% |
+| SmallCNN, sqrt weights + plateau | 56.06 ± 0.38% | 0.5052 ± 0.0380 | 54.57 ± 0.15% |
+| ResNet18, unweighted + plateau | **66.85 ± 0.42%** | **0.6565 ± 0.0017** | **64.58 ± 0.47%** |
 
-The 2x2 comparison isolates two factors. The unweighted runs did far better than the weighted ones: validation accuracy 0.5177 vs 0.3266 without augmentation (+0.191) and 0.4851 vs 0.3196 with it (+0.166). In this setup (lr 0.001, one seed, disgust weight 9.42) the weighted runs failed to train: training loss stayed at 1.85-1.94, close to chance for seven classes (ln 7 = 1.95). This shows that these weighted runs did not learn, not that class weighting cannot help in general. Augmentation (horizontal flip, +/-10 degree rotation, +/-4 px shift) did not help in either case. Macro-F1 tells the same story: 0.189 (baseline), 0.176 (augmentation), 0.404 (no weights), 0.359 (augmentation + no weights). The selected run (no weights, no augmentation) scored 0.5143 accuracy and 0.398 macro-F1 on the one-time test evaluation, close to its validation numbers, so its validation estimate was not optimistic. Only this run was tested, so the test result does not confirm the ranking of the other three.
+![Validation accuracy across runs](figures/val_accuracy_all_runs.svg)
 
-Errors concentrate in a few pairs. On validation, the selected run's largest confusions are angry -> sad (186 of 499, 37.3%), fear -> sad (169 of 512, 33.0%), and sad -> neutral (161 of 604, 26.7%); the same three lead on test. Disgust, 381 of 25,120 training images (1.5%), was never predicted in any run. Validation accuracy was still rising at epoch 10, so longer training may help; because the test set has now been used, any further tuning would need a fresh held-out set for a fair estimate. See [literature_comparison.md](literature_comparison.md) for how these errors compare with reported human confusion patterns (qualitative comparison only; stimuli and label sets differ).
+Longer training improved SmallCNN accuracy: the unweighted 30-epoch run used the same settings as the V1 unweighted run and reproduced its first 10 epochs exactly, so the gain (51.77% to 57.43% for seed 42) comes from the additional epochs. Adding the plateau scheduler gave a further 1.02-point mean improvement, consistent across all three seeds. Square-root weighting yielded lower accuracy but a higher mean macro-F1 than the unweighted scheduled SmallCNN, suggesting a class-level performance trade-off rather than a universal disadvantage of weighting. However, this advantage was unstable across seeds (macro-F1 0.468–0.544; disgust recall 0.04–0.49), and one seed fell below the unweighted setting. ResNet18 achieved the highest mean validation and clean-validation accuracy among the tested configurations.
 
-Future work: longer training; a weighted run that actually trains (e.g., lower learning rate or capped weights) to test class weighting fairly; addressing disgust (more data, or synthetic augmentation); testing human observers on FER2013 images for a shared-stimulus comparison.
+### V2: final test comparison
 
-## Reproduce
+The highest-accuracy SmallCNN setting and ResNet18 were evaluated across all three seeds, rather than selecting a single favorable seed.
 
-Setup: Python 3.12, `pip install -r requirements.txt`. Data is not included; place the Kaggle FER2013 image folders under `data/train` and `data/test`, then run `python src/split_validation.py` once to create `data/val`.
+| Metric | SmallCNN + plateau | ResNet18 + plateau |
+|---|---:|---:|
+| Test accuracy | 56.94 ± 0.66% | **65.45 ± 0.30%** |
+| Clean test accuracy | 55.03 ± 0.73% | **62.99 ± 0.30%** |
+| Test macro-F1 | 0.4738 ± 0.0127 | **0.6420 ± 0.0076** |
+| Clean test macro-F1 | 0.4521 ± 0.0131 | **0.5996 ± 0.0101** |
+
+ResNet18 improved mean full-test accuracy by 8.51 percentage points and clean-test accuracy by 7.96 percentage points relative to the V2 SmallCNN comparator. Its advantage persisted after filtering exact cross-split duplicates. However, the comparison changes architecture, initialization, learning rate and training duration together; it is not an isolated estimate of the effect of architecture or pretraining.
+
+### Error analysis (RQ3)
+
+The following recalls are means across the three seeds on the full validation set, calculated from row-normalized confusion matrices.
+
+| Expression | SmallCNN + plateau | ResNet18 + plateau |
+|---|---:|---:|
+| Angry | 41.08% | 59.39% |
+| Disgust | 0.00% | 58.79% |
+| Fear | 32.23% | 51.82% |
+| Happy | 81.60% | 85.33% |
+| Neutral | 57.06% | 60.87% |
+| Sad | 54.25% | 55.96% |
+| Surprise | 75.17% | 80.72% |
+
+ResNet18 reduced angry → sad (25.52% to 12.83%), fear → sad (27.60% to 17.51%), and disgust → angry (58.79% to 20.00%). Disgust recall recovered substantially, although angry → disgust remained uncommon (0.94%). These results show that error patterns change with model configuration and do not necessarily reflect human perceptual similarity.
+
+See [Literature Comparison](literature_comparison.md) for the comparison with human perception studies, including the limitations of comparing different stimuli and label sets.
+
+## Reproducibility
+
+Use Python 3.12 and install the pinned dependencies:
 
 ```bash
-python src/train_baseline.py --smoke   # 1 epoch, small subset
-python src/train_baseline.py           # full run, 10 epochs
-python src/train_experiment.py --augment --smoke
-python src/train_experiment.py --augment
-python src/train_experiment.py --no-class-weights --smoke
-python src/train_experiment.py --no-class-weights
-python src/analyze_errors.py --csv results/baseline_confusion.csv
-python src/evaluate_test.py           # one-time test evaluation, after model selection (do not rerun)
-python src/check_images.py            # check every image opens
+pip install -r requirements.txt
 ```
 
-## Limitations
+Obtain the same FER2013 image-folder distribution separately. Arrange it under `data/train/<class>/` and `data/test/<class>/`. On a fresh unsplit copy only, run the validation split script. Preserve the committed manifest for comparison before regenerating it.
 
-- Label noise: FER2013 labels were collected from web image search and contain ambiguous and mislabeled examples; some errors reflect label ambiguity, not model failure. No label-noise percentage is reported without a reliable source.
-- Class imbalance: disgust is 381 of 25,120 training images (1.5%), with 55 validation and 111 test images; it was never predicted in any run.
-- Class weighting not fairly tested: the weighted runs failed to train in this setup, so this project does not settle whether class weighting helps.
-- Single test use: the test set was evaluated once, after model selection, on the selected run only (0.5143). Test results were not used to pick another model or retrain.
-- Stimuli: static 48x48 grayscale images; results may not generalize to real-world images, color or dynamic expressions, or different populations. Demographic coverage of FER2013 is not documented here.
-- Training budget: one small CNN, one seed (42), 10 epochs on CPU. Validation accuracy was still rising at epoch 10, so results are a lower bound on what longer training could reach, not a ceiling for the task.
-- Scope: facial-expression categories do not necessarily represent a person's actual emotional state. Nothing here supports clinical inference, diagnosis, or decisions about people.
+```bash
+python src/split_validation.py
+python src/load_data.py
+python src/check_images.py
+python src/make_manifest.py
+```
+
+To reproduce the V1 runs (10 epochs, seed 42):
+
+```bash
+python src/train_baseline.py
+python src/train_experiment.py --augment
+python src/train_experiment.py --no-class-weights
+python src/train_experiment.py --augment --no-class-weights
+```
+
+To reproduce the V2 training configurations in a separate working copy without existing run outputs:
+
+```bash
+for seed in 42 1 2; do
+  python src/train_experiment.py --no-class-weights --epochs 30 --seed "$seed"
+  python src/train_experiment.py --no-class-weights --epochs 30 --scheduler plateau --seed "$seed"
+  python src/train_experiment.py --weight-mode sqrt --epochs 30 --scheduler plateau --seed "$seed"
+  python src/train_experiment.py --model resnet18 --no-class-weights --epochs 15 --scheduler plateau --lr 0.0001 --seed "$seed"
+done
+```
+
+The pretrained model requires an initial weights download. Smoke runs (`--smoke`) use separate output directories, and existing full-run metrics are protected against accidental overwrite. Checkpoints are generated locally and are not included in the public repository.
+
+```bash
+python src/evaluate_val.py
+python src/summarize_experiments.py
+python src/compare_errors.py
+```
+
+The test results are already recorded. Do not use the test set for further model selection or repeatedly rerun evaluation to improve reported results. `src/evaluate_test.py` records the final settings and protects existing per-run test metrics by default.
+
+## Repository outputs
+
+- [Per-run results](results/summary.csv) and [multi-seed validation summary](results/summary_by_setting.csv)
+- [Clean-validation results](results/val_clean_summary.csv) and [test summary](results/test_summary.csv)
+- [Per-class recall comparison](results/error_comparison_recall.csv) and [pairwise confusion comparison](results/error_comparison_pairs.csv)
+- [Split manifest](splits/manifest.csv), [duplicate audit](splits/duplicates.csv), and [figures](figures/)
+
+## Limitations and next steps
+
+The test set was evaluated during V1 before V2 development. V2 settings were selected using validation results according to the experiment protocol, but the final test is not a previously unseen benchmark. Clean-subset evaluation addresses exact pixel duplicates only; near-duplicates and identity overlap may remain, and checkpoint selection used the original validation set. Three seeds quantify some run-to-run variability, not independent dataset-level uncertainty. Labels can be ambiguous, classes are imbalanced, and demographic coverage is not established. Future work should use a deduplicated, independently held-out dataset, investigate class weighting and pretraining under matched training conditions, and compare human and model responses on shared stimuli.
+
+This project classifies dataset expression labels, not a person's actual emotional state. It is not intended for clinical inference, diagnosis, surveillance, or consequential decisions about people.
 
 ## Use of AI assistance
 
 This project is part of my independent study of deep learning and computer vision, inspired by Stanford’s CS231n course project guidelines.
 
-I developed my own approach and worked on the implementation, using ChatGPT and Claude to clarify unfamiliar concepts, review code, troubleshoot errors, and explore potential improvements. I used their feedback to guide my revisions and test the implementation.
-
-AI also assisted with reviewing experimental interpretations and improving project documentation.
+I developed my own approach and worked on the implementation, using ChatGPT and Claude to clarify unfamiliar concepts, review code, troubleshoot errors, and explore potential improvements. I used their feedback to guide my revisions and test the implementation. AI also assisted with reviewing experimental interpretations and improving project documentation. Several training, evaluation and analysis scripts (identifiable in the commit history) were drafted with Claude; I ran, checked and tested all code and results.

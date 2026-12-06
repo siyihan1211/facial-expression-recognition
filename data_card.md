@@ -1,89 +1,76 @@
-Data Card — FER2013
+# Data Card — FER2013
 
-Status: Updated 2026-12-03. Sample counts, splits, preprocessing, augmentation, and corrupted-image check verified from code and disk. Still open: exact Kaggle dataset URL/version/download date.
+## Dataset source and status
 
-Dataset Source
+FER2013 (Facial Expression Recognition 2013) is used in its image-folder format from Kaggle:
 
-- Dataset: FER2013 (Facial Expression Recognition 2013).
-- Source: Kaggle, Facial Expression Recognition Challenge.
-- Exact dataset version and download URL: [TO RECORD — copy the URL of the Kaggle dataset page the images were downloaded from. Do not guess it.]
-- Download date: [TO RECORD — the date the download completed. Sample counts were verified from disk on 2026-11-17.]
-- Redistribution: Raw dataset images will not be included in this public repository.
+- Dataset page: https://www.kaggle.com/datasets/msambare/fer2013 (FER-2013; page last updated 2020-07-19)
+- Download date: 2026-10-12
 
-Data Format
+This Kaggle page is a community-uploaded mirror of the original challenge data, not the original challenge release itself. The license and redistribution terms shown on the page have not yet been recorded here. Raw images are not included in this repository.
 
-- Input: 48 × 48 grayscale facial image.
-- Target: One of seven facial-expression categories.
-- Classes: angry, disgust, fear, happy, sad, surprise, neutral.
+The task is seven-class classification of static 48 × 48 grayscale facial images. The labels are angry, disgust, fear, happy, neutral, sad and surprise. These labels are annotations of expressions, not verified internal emotional states.
 
-Dataset Splits
+## Split construction and class distribution
 
-This download is image folders, not fer2013.csv: data/train/<expression>/*.jpg and data/test/<expression>/*.jpg. There was no pre-made validation split. Validation was carved out of train on 2026-11-25 by src/split\_validation.py (seed 42, stratified by class; files were moved, not copied).
-
-- Train: 25,120
-- Validation: 3,589
-- Test: 7,178
-
-Train before the split was 28,709. Actual sample counts were verified 2026-11-17 by src/load\_data.py, which counted files per expression folder, and the split was re-counted from disk by src/split\_validation.py.
-
-The test folder in this download holds 7,178 images: the 3,589-image public test set and the 3,589-image private test set combined (28,709 + 3,589 + 3,589 = 35,887 total).
-
-Class Imbalance
-
-Exact counts after the validation split:
+The downloaded folders contained 28,709 training and 7,178 test images. On November 25, 2026, a stratified 3,589-image validation split was moved from the training folder using `src/split_validation.py` (seed 42). The combined test folder contains 7,178 images, corresponding in size to the original public and private test sets together; individual original partition membership has not been independently verified here.
 
 | Expression | Train | Validation | Test |
-| --- | --- | --- | --- |
-| angry | 3,496 | 499 | 958 |
-| disgust | 381 | 55 | 111 |
-| fear | 3,585 | 512 | 1,024 |
-| happy | 6,313 | 902 | 1,774 |
-| neutral | 4,344 | 621 | 1,233 |
-| sad | 4,226 | 604 | 1,247 |
-| surprise | 2,775 | 396 | 831 |
-| Total | 25,120 | 3,589 | 7,178 |
+|---|---:|---:|---:|
+| Angry | 3,496 | 499 | 958 |
+| Disgust | 381 | 55 | 111 |
+| Fear | 3,585 | 512 | 1,024 |
+| Happy | 6,313 | 902 | 1,774 |
+| Neutral | 4,344 | 621 | 1,233 |
+| Sad | 4,226 | 604 | 1,247 |
+| Surprise | 2,775 | 396 | 831 |
+| **Total** | **25,120** | **3,589** | **7,178** |
 
-Disgust is only 381 out of 25,120 in train after the split, about 1.5% of train. Happy is 6,313, about 16.6x disgust.
+The split remains fixed across V1 and V2 and all training seeds. Disgust accounts for approximately 1.5% of training images, while happy has roughly 16.6 times as many samples. Accuracy alone can therefore obscure rare-class performance; macro-F1, per-class recall and confusion matrices are also reported.
 
-Handling used: per-class performance reported for every run, and class weighting tested both ways. In this setup (lr 0.001, one seed) the weighted runs failed to train (training loss stayed near chance), while the unweighted runs reached 0.5177 / 0.4851 validation accuracy, so whether weighting helps is not settled here. Disgust remained unpredicted in all runs.
+## Data integrity and duplicate audit
 
-Label Quality
+The December 3 image-readability check (`src/check_images.py`) reported zero unreadable images among all 35,887 files. The split manifest (`splits/manifest.csv`) records split, class, filename and SHA-1 hash of the standardized 48 × 48 grayscale pixels. `src/make_manifest.py` identifies repeated pixel hashes, including across splits and across different labels, and records them in `splits/duplicates.csv`. Identical standardized pixels are detected even if the original file encodings differ.
 
-FER2013 contains ambiguous and potentially mislabeled examples.
+| Evaluation split | Full count | Excluded by exact cross-split match | Clean count |
+|---|---:|---:|---:|
+| Validation | 3,589 | 258 (7.19%) | 3,331 |
+| Test | 7,178 | 568 (7.91%) | 6,610 |
 
-Some classification errors may reflect ambiguity in the dataset labels rather than model failure alone.
+Clean validation excludes images matching any training image. Clean test excludes images matching any training or validation image. Duplicate filtering is used for secondary evaluation; the training data and original splits were not modified by the audit. The clean subsets are not newly collected datasets, and within-split duplicates, near-duplicates, and shared identities are not ruled out.
 
-A specific label-noise percentage will not be reported without a reliable supporting source.
+The importance of this check is visible in the V2 results: ResNet18's mean validation accuracy decreases from 66.85% to 64.58% on clean validation, and mean test accuracy from 65.45% to 62.99% on clean test. Both full and clean results are retained for transparency.
 
-Preprocessing
+## Preprocessing
 
-All splits: open with PIL, convert to grayscale ("L"), resize to 48x48, scale pixel values to [0, 1] (divide by 255), then normalize with (x - 0.5) / 0.5. Implemented in src/train\_baseline.py and reused identically by src/train\_experiment.py and src/evaluate\_test.py.
+All splits share the same preprocessing in `src/fer_common.py`: images are converted to grayscale, resized to 48 × 48, converted to floating point in [0, 1], then normalized with mean 0.5 and standard deviation 0.5.
 
-Data augmentation (training images only, --augment runs): random horizontal flip (p = 0.5), rotation up to +/-10 degrees (bilinear, fill 128), translation up to +/-4 px (affine, bilinear, fill 128). Validation and test images are never augmented.
+For ResNet18, inputs are mapped back to [0, 1], repeated into three channels, resized to 96 × 96 and normalized with ImageNet statistics inside the model. Upsampling does not restore missing image detail.
 
-Class weights (baseline and augmentation-only runs): inverse-frequency weights, total / (7 x class count): angry 1.03, disgust 9.42, fear 1.00, happy 0.57, neutral 0.83, sad 0.85, surprise 1.29. The two no-weights runs used unweighted loss.
+In V1 augmentation runs only, training images undergo random horizontal flips (probability 0.5), rotation up to ±10 degrees, and translation up to ±4 pixels. Rotation and translation use bilinear interpolation and a grayscale fill value of 128. Validation and test images are never augmented. The reported V2 configurations did not use augmentation.
 
-Excluded samples: none excluded by the pipeline. Corrupted-image check: done 2026-12-03 with `python src/check_images.py` — all 35,887 images opened cleanly, 0 unreadable (train 25,120, val 3,589, test 7,178).
+## Class imbalance handling
 
-Limitations and Responsible Use
+The V1 baseline used inverse-frequency weights, N/(7 × class count). The resulting weights in class order were approximately 1.03, 9.42, 1.00, 0.57, 0.83, 0.85 and 1.29. V1 also tested unweighted cross-entropy. V2 tested unweighted cross-entropy and square-root inverse-frequency weights, reducing the disgust weight to approximately 3.07.
 
-- Facial-expression categories do not necessarily represent a person’s actual emotional state.
-- Dataset imbalance and ambiguous labels can affect model performance.
-- Results may not generalize to real-world images or different populations.
-- This project is not intended for diagnosing mental-health conditions, predicting internal emotions, or clinical decision-making.
+In V2, square-root weighting improved mean validation macro-F1 relative to the scheduled unweighted SmallCNN (0.5052 vs. 0.4829), with lower mean accuracy (56.06% vs. 58.11%). This advantage was unstable across seeds (macro-F1 0.468–0.544; disgust recall 0.04–0.49), and one seed fell below the unweighted setting. The selected unweighted SmallCNN still had zero disgust recall across its three seeds, whereas the pretrained ResNet18 achieved 58.79% mean validation disgust recall. These findings are configuration-specific and do not establish that class weighting is generally ineffective.
 
-Licensing and Redistribution
+## Evaluation history
 
-The exact Kaggle dataset terms will be reviewed before publishing any dataset-derived material.
+The original test folder was first evaluated in V1 and reused in V2. The V2 protocol chose settings using validation results and evaluated all three seeds for each selected model setting. Results on the full and clean subsets are reported separately. Because test results were known from V1, V2 is not a fully untouched external test. The clean subsets also cannot remove the effect of earlier checkpoint selection on the original validation set.
 
-This repository will contain original project code and documentation, but raw FER2013 images will not be redistributed without verified permission.
+## Label quality, representativeness and responsible use
 
-To Complete After First Data Load
+FER2013 includes ambiguous labels and web-collected images. This project has not established a numerical label-error rate or demographic coverage. The duplicate audit found 1,516 groups of pixel-identical images, 752 of which span more than one split. In 57 groups, copies of the same image carry different labels; the most frequent conflicting pairs are fear/surprise (12 groups) and angry/sad (10 groups). Image readability does not establish annotation quality. Results may not transfer to real-world, dynamic, higher-resolution or demographically different images.
 
-- [ ] Record the exact Kaggle dataset URL and version. — OPEN, see Dataset Source above.
-- [ ] Record the download date and verify dataset terms. — OPEN, see Dataset Source above.
-- [x] Calculate actual sample counts for each split. — Done; see table above.
-- [x] Calculate per-class distributions. — Done; see table above.
-- [x] Check for corrupted or unreadable images. — Done 2026-12-03: 0 unreadable in all splits.
-- [x] Document preprocessing and normalization. — Done; see Preprocessing above.
-- [x] Document augmentation settings, if used. — Done; see Preprocessing above.ocument augmentation settings, if used.
+The dataset is used for educational research on expression classification and model errors. Neither facial appearance nor the dataset label is sufficient to infer a person's internal emotional state or mental-health status. The model is not intended for diagnosis, surveillance or consequential decisions about people.
+
+## Remaining data documentation tasks
+
+- Record the license and redistribution terms shown on the Kaggle dataset page.
+- Verify the original public/private test membership if that distinction is used in external benchmark comparisons.
+- Investigate near-duplicates, identity overlap and conflicting annotations; use a separately held-out dataset for any further confirmatory evaluation.
+
+## Related files
+
+[Split manifest](splits/manifest.csv) · [Duplicate audit](splits/duplicates.csv) · [Clean validation](results/val_clean_summary.csv) · [Test summary](results/test_summary.csv) · [README](README.md)
