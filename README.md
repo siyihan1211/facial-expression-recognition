@@ -5,9 +5,9 @@ An independent computer vision project inspired by Stanford's CS231n project gui
 ## Key findings
 
 - An ImageNet-pretrained ResNet18 reached 65.45 ± 0.30% test accuracy and 0.642 macro-F1 (three seeds), compared with 56.94 ± 0.66% and 0.474 for the best SmallCNN. The gap persisted on test images without exact cross-split duplicates (62.99% vs. 55.03%).
-- For SmallCNN, training for 30 instead of 10 epochs and adding a plateau scheduler raised validation accuracy from 51.77% to 58.11 ± 0.29%. Inverse-frequency class weights prevented training under the initial setup; square-root weights trained normally but gave unstable gains on the rare disgust class.
+- For SmallCNN, training for 30 instead of 10 epochs and adding a plateau scheduler raised validation accuracy from 51.77% (seed 42) to 58.11 ± 0.29% (three seeds). Inverse-frequency class weights substantially reduced validation accuracy under the initial setup (31.96–32.66%). Square-root weights raised mean macro-F1 at some cost in accuracy, but their gains on the rare disgust class varied widely across seeds.
 - A duplicate audit found 1,516 groups of pixel-identical images (752 spanning splits, 57 with conflicting labels). Excluding cross-split copies lowered accuracy by about 1.5–2.5 percentage points without changing the model ranking.
-- ResNet18 roughly halved SmallCNN's dominant "negative expression → sad" errors and recognized disgust (58.79% vs. 0% recall), but its confusion rates did not move closer to those reported for human observers (e.g., angry → disgust).
+- On the validation set, ResNet18 reduced several of SmallCNN's most frequent errors (e.g., angry → sad from 25.52% to 12.83%) and raised disgust recall from 0% to 58.79%. Higher accuracy did not necessarily bring individual confusion rates closer to those reported for human observers: fear → surprise fell from 12.63% to 8.27%, moving further from the reported human rate of 27.66%, while angry → disgust remained uncommon (0.94% vs. 10.35%; Krumhuber et al., 2021).
 
 ## Research questions
 
@@ -83,7 +83,7 @@ The following recalls are means across the three seeds on the full validation se
 | Sad | 54.25% | 55.96% |
 | Surprise | 75.17% | 80.72% |
 
-ResNet18 reduced angry → sad (25.52% to 12.83%), fear → sad (27.60% to 17.51%), and disgust → angry (58.79% to 20.00%). Disgust recall recovered substantially, although angry → disgust remained uncommon (0.94%). These results show that error patterns change with model configuration and do not necessarily reflect human perceptual similarity.
+ResNet18 reduced angry → sad (25.52% to 12.83%), fear → sad (27.60% to 17.51%), and disgust → angry (58.79% to 20.00%). Disgust recall increased from 0% to 58.79%, although angry → disgust remained uncommon (0.94%). These results show that error patterns change with model configuration and do not necessarily reflect human perceptual similarity.
 
 See [Literature Comparison](literature_comparison.md) for the comparison with human perception studies, including the limitations of comparing different stimuli and label sets.
 
@@ -151,4 +151,4 @@ This project classifies dataset expression labels, not a person's actual emotion
 
 This project is part of my independent study of deep learning and computer vision, inspired by Stanford’s CS231n course project guidelines.
 
-I developed my own approach and worked on the implementation, using ChatGPT and Claude to clarify unfamiliar concepts, review code, troubleshoot errors, and explore potential improvements. I used their feedback to guide my revisions and test the implementation. AI also assisted with reviewing experimental interpretations and improving project documentation. Several training, evaluation and analysis scripts (identifiable in the commit history) were drafted with Claude; I ran, checked and tested all code and results.
+I developed my own approach and worked on the implementation, using ChatGPT and Claude to clarify unfamiliar concepts, review code, troubleshoot errors, and explore potential improvements. I used their feedback to guide my revisions and test the implementation. AI also assisted with reviewing experimental interpretations and improving project documentation. Several training, evaluation and analysis scripts were drafted with Claude; I ran, checked and tested all code and results.

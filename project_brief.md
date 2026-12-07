@@ -1,7 +1,7 @@
 Facial Expression Recognition — Project Brief
 
 Draft date: October 9, 2026
-Status: Experiments complete; test evaluated once (2026-12-01). Kaggle download details remain open in data_card.md. See README.md and experiments.csv.
+Status: Experiments complete (V1 and V2). The test set was first evaluated in V1 (2026-12-01) and again for the final V2 comparison. Dataset license and redistribution terms remain open in data_card.md. See README.md and experiments.csv.
 
 Research Question
 
@@ -14,7 +14,7 @@ Dataset
 * Dataset: FER2013, originally released for the 2013 Facial Expression Recognition Challenge.
 * Format: 48 × 48 grayscale facial images.
 * Classes (7): angry, disgust, fear, happy, sad, surprise, neutral.
-* Splits used: Training 25,120 / Validation 3,589 / Test 7,178. Train before the validation split was 28,709; validation was carved out of train on 2026-11-25 (seed 42, stratified by class). Test is the full held-out test folder of this download (7,178 images), evaluated once after model selection.
+* Splits used: Training 25,120 / Validation 3,589 / Test 7,178. Train before the validation split was 28,709; validation was carved out of train on 2026-11-25 (seed 42, stratified by class). Test is the full test folder of this download (7,178 images); it was evaluated in V1 and again for the final V2 comparison (see the evaluation history in data_card.md).
 * Known limitations: Class imbalance, ambiguous labels, and differences between benchmark images and real-world conditions.
 
 See data_card.md for more details.
@@ -28,8 +28,8 @@ The first goal is to establish a working data-loading, training, and evaluation 
 Planned Experiments
 
 1. Data augmentation: Done. Did not help (0.3196 vs 0.3266 with weights; 0.4851 vs 0.5177 without).
-2. Class weighting: Done, but inconclusive. The weighted runs failed to train in this setup (training loss stayed near chance); the unweighted run was best (0.5177 validation, 0.5143 test). Disgust was never predicted either way.
-3. Transfer learning (optional): Not pursued within the project timeline.
+2. Class weighting: Done. In V1, the weighted runs failed to train in this setup (training loss stayed near chance); the unweighted run was best (0.5177 validation, 0.5143 test). Disgust was never predicted either way. V2 also tested square-root weights; see README.md.
+3. Transfer learning: Done in V2 with an ImageNet-pretrained ResNet18 (65.45 ± 0.30% test accuracy across three seeds); see README.md.
 
 Evaluation and Error Analysis
 
@@ -71,4 +71,4 @@ These are planned milestones, not claims of completed work.
 
 Current Status
 
-Experiments complete. Four runs (2x2 augmentation x class weights) plus a one-time test evaluation. Best: no class weights, no augmentation: 0.5177 validation, 0.5143 test (macro-F1 0.398). Error analysis and literature comparison: see literature_comparison.md and README.md. Remaining open item: Kaggle download URL, date and terms in data_card.md.
+Experiments complete. V1: four 10-epoch SmallCNN runs (2x2 augmentation x class weights); best: no class weights, no augmentation: 0.5177 validation, 0.5143 test (macro-F1 0.398). V2: longer training, learning-rate scheduling, square-root class weights and an ImageNet-pretrained ResNet18, each run with three seeds; ResNet18 reached 65.45 ± 0.30% test accuracy (62.99% on the duplicate-filtered test subset). Error analysis and literature comparison: see literature_comparison.md and README.md. Remaining open item: license and redistribution terms in data_card.md.

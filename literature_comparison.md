@@ -46,7 +46,7 @@ The pairwise analysis below uses full-validation confusion matrices, not test ma
 
 ResNet18 improved recall in every class in this comparison. The largest change was disgust, which the selected unweighted SmallCNN never predicted correctly. Anger and fear also improved considerably, while sadness improved only slightly. This suggests that some prominent errors in the initial model depended on the model and training configuration, rather than being inevitable properties of the expression categories.
 
-The direction of confusion matters. Although the stronger model can now predict disgust, angry → disgust is still rare (0.94%), whereas disgust → angry remains much more frequent (20.00%). The two directions should not be combined or interpreted as equivalent.
+The direction of confusion matters. Although the stronger model can now predict disgust, angry → disgust is still rare (0.94%), whereas disgust → angry remains much more frequent (20.00%). The two directions should not be combined or interpreted as equivalent. Human observers also show asymmetric confusions between expressions (Du & Martinez, 2011), but this qualitative similarity does not establish that the models and humans rely on the same perceptual mechanisms.
 
 ## Comparison with human perception studies
 
@@ -58,7 +58,7 @@ In both of my V2 models, happiness has the highest recall and surprise is also r
 
 ### Fear–surprise and anger–disgust confusion
 
-Krumhuber et al. (2021) compared human and automatic classifications on dynamic facial-expression databases. Study 1 reported that human observers labeled fear as surprise in 27.66% of cases and anger as disgust in 10.35% of cases. Their automatic classifier showed corresponding rates of 19.45% and 20.57%. These values are from the Study 1 confusion-rate discussion, not from the machine-only Study 2.
+Krumhuber et al. (2021) compared human and automatic classifications on dynamic facial-expression databases. Study 1 reported human confusion rates of 27.66% for fear → surprise and 10.35% for anger → disgust. Their automatic classifier showed corresponding rates of 19.45% and 20.57%. These values are from the Study 1 confusion-rate discussion, not from the machine-only Study 2.
 
 | Direction | Humans in Krumhuber et al. | SmallCNN | ResNet18 |
 |---|---:|---:|---:|
@@ -79,11 +79,11 @@ Dupré et al. (2020) evaluated eight commercial classifiers against human observ
 
 ## Interpretation and limitations
 
-The results suggest that both dataset characteristics and model configuration can shape error patterns. The substantial recovery of disgust recall and reduction of several dominant confusions show that the initial SmallCNN errors should not be treated as a fixed representation of expression similarity. The remaining overlap with human findings is useful for generating hypotheses, not for claiming a shared cognitive mechanism.
+The results suggest that both dataset characteristics and model configuration can shape error patterns. The substantial improvement in disgust recall and reduction of several dominant confusions show that the initial SmallCNN errors should not be treated as a fixed representation of expression similarity. The remaining overlap with human findings is useful for generating hypotheses, not for claiming a shared cognitive mechanism.
 
 Important limitations:
 
-- No shared stimuli or human observer data were collected on FER2013. The cited studies use different images or dynamic video, and the dynamic studies do not include a neutral response category.
+- No shared stimuli or human observer data were collected on FER2013. The cited studies use different images or dynamic video. The stimuli in Krumhuber et al. (2021) cover the six basic emotions without neutral expressions, while human observers distributed confidence ratings across eight response options, including neutral and "other emotion." These differences in stimuli and response format limit direct numerical comparison with the models' hard-label confusion matrices.
 - The comparison uses a small selection of human confusion rates rather than harmonized full confusion matrices or a formal similarity test.
 - The model comparison changes architecture, pretraining, initial learning rate and training duration simultaneously. It cannot identify the causal contribution of each factor.
 - The full validation matrices include exact train–validation duplicates. Clean-subset accuracy provides an additional robustness check, but this pairwise analysis has not been repeated on the clean subset.
